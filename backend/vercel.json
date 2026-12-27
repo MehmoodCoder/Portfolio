@@ -1,7 +1,5 @@
 {
-  "functions": {
-    "src/server.js": {
-      "runtime": "nodejs20.x"
-    }
-  }
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/src/server.js" }
+  ]
 }
