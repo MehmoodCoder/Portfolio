@@ -72,8 +72,16 @@ const DB_STATES = {
   3: "disconnecting",
 };
 
-// Public health endpoint (available before DB reconnect attempts)
-app.get("/api/health", (_req, res) => {
+// Public health endpoint (attempts lazy DB connect so cold starts report live status)
+app.get("/api/health", async (_req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      await connectDatabase();
+    }
+  } catch (_err) {
+    // Keep health responsive even if MongoDB is temporarily unreachable
+  }
+
   return sendSuccess(res, {
     status: "ok",
     service: "mh-portfolio-backend",
