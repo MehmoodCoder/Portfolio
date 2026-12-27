@@ -106,7 +106,7 @@ app.use(errorHandler);
 
 export default app;
 
-// Run only when invoked directly (`node src/server.js`), not under Vercel
+// Run only when invoked directly (`node server.js`), not under Vercel
 if (path.basename(process.argv[1] || "") === "server.js") {
   connectDatabase()
     .then(() => {
