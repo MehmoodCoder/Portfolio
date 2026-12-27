@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "src/server.js": {
+      "runtime": "nodejs20.x"
+    }
+  }
+}
