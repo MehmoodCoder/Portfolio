@@ -35,6 +35,7 @@ import { sendSuccess } from "../utils/response.js";
 import { logActivity } from "../utils/activityLogger.js";
 import { getOrCreateSiteConfig } from "../utils/siteConfig.js";
 import ENTITY_MAP from "../utils/entityMap.js";
+import { parsePagination, paginateQuery } from "../utils/pagination.js";
 
 function parseJsonField(raw, fallback) {
   if (raw === undefined || raw === null || raw === "") return fallback;
@@ -96,6 +97,7 @@ function splitAttachmentsForRemoval(existing = [], removeIdsRaw) {
 /* ==================== OVERVIEW & SIGNED UPLOAD ==================== */
 
 export async function getOverview(req, res) {
+  const { page, limit } = parsePagination(req.query);
   const [
     projectsTotal,
     projectsVisible,
@@ -107,7 +109,7 @@ export async function getOverview(req, res) {
     blogsVisible,
     resumesTotal,
     pendingApprovals,
-    recentLogs,
+    logsResult,
     config,
   ] = await Promise.all([
     Project.countDocuments({}),
@@ -120,9 +122,10 @@ export async function getOverview(req, res) {
     Blog.countDocuments({ isVisible: true, status: "active" }),
     Resume.countDocuments({}),
     ApprovalRequest.countDocuments({ status: "pending" }),
-    ActivityLog.find({}).sort({ createdAt: -1 }).limit(20).lean(),
+    paginateQuery(ActivityLog.find({}).sort({ createdAt: -1 }), { page, limit }),
     getOrCreateSiteConfig(),
   ]);
+  const recentLogs = logsResult.items;
 
   return sendSuccess(res, {
     metrics: {
@@ -135,7 +138,7 @@ export async function getOverview(req, res) {
     },
     limits: config.limits,
     recentLogs,
-  });
+  }, { meta: logsResult.meta });
 }
 
 export async function getUploadSignature(req, res) {
@@ -147,9 +150,13 @@ export async function getUploadSignature(req, res) {
 
 /* ==================== PROJECTS ==================== */
 
-export async function listProjects(_req, res) {
-  const items = await Project.find({}).sort({ isPinned: -1, createdAt: -1 }).lean();
-  return sendSuccess(res, items, { meta: { total: items.length } });
+export async function listProjects(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Project.find({}).sort({ isPinned: -1, createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function createProject(req, res) {
@@ -313,9 +320,13 @@ export async function updateProject(req, res) {
 
 /* ==================== CERTIFICATES ==================== */
 
-export async function listCertificates(_req, res) {
-  const items = await Certificate.find({}).sort({ createdAt: -1 }).lean();
-  return sendSuccess(res, items, { meta: { total: items.length } });
+export async function listCertificates(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Certificate.find({}).sort({ createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function createCertificate(req, res) {
@@ -434,9 +445,13 @@ export async function updateCertificate(req, res) {
 
 /* ==================== EXPERIENCE ==================== */
 
-export async function listExperience(_req, res) {
-  const items = await Experience.find({}).sort({ createdAt: -1 }).lean();
-  return sendSuccess(res, items, { meta: { total: items.length } });
+export async function listExperience(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Experience.find({}).sort({ createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function createExperience(req, res) {
@@ -540,9 +555,13 @@ export async function updateExperience(req, res) {
 
 /* ==================== BLOGS ==================== */
 
-export async function listBlogs(_req, res) {
-  const items = await Blog.find({}).sort({ createdAt: -1 }).lean();
-  return sendSuccess(res, items, { meta: { total: items.length } });
+export async function listBlogs(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Blog.find({}).sort({ createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function createBlog(req, res) {
@@ -648,9 +667,13 @@ export async function updateBlog(req, res) {
 
 /* ==================== RESUMES ==================== */
 
-export async function listResumes(_req, res) {
-  const items = await Resume.find({}).sort({ createdAt: -1 }).lean();
-  return sendSuccess(res, items, { meta: { total: items.length } });
+export async function listResumes(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Resume.find({}).sort({ createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function createResume(req, res) {

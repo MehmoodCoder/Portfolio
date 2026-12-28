@@ -7,11 +7,11 @@ import { sendSuccess } from "../utils/response.js";
 import { logActivity } from "../utils/activityLogger.js";
 import { getOrCreateSiteConfig } from "../utils/siteConfig.js";
 import ENTITY_MAP from "../utils/entityMap.js";
+import { parsePagination, paginateQuery } from "../utils/pagination.js";
 import { deleteAttachments } from "../services/cloudinary.js";
 import {
   isValidEmail,
   isValidObjectId,
-  parseBoolean,
   validateTextField,
 } from "../validators/validate.js";
 
@@ -68,13 +68,16 @@ export async function updateSetting(req, res) {
 
 export async function listApprovals(req, res) {
   const statusFilter = req.query.status;
-  const query = {};
+  const queryObj = {};
   if (["pending", "approved", "rejected"].includes(statusFilter)) {
-    query.status = statusFilter;
+    queryObj.status = statusFilter;
   }
-
-  const approvals = await ApprovalRequest.find(query).sort({ createdAt: -1 }).lean();
-  return sendSuccess(res, approvals, { meta: { total: approvals.length } });
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    ApprovalRequest.find(queryObj).sort({ createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function approveRequest(req, res) {
@@ -156,9 +159,13 @@ export async function rejectRequest(req, res) {
 
 /* ==================== ADMIN USER MANAGEMENT (Owner Only, Role Locked to "admin") ==================== */
 
-export async function listUsers(_req, res) {
-  const users = await User.find({}).sort({ role: -1, createdAt: -1 }).lean();
-  return sendSuccess(res, users, { meta: { total: users.length } });
+export async function listUsers(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    User.find({}).sort({ role: -1, createdAt: -1 }),
+    { page, limit }
+  );
+  return sendSuccess(res, items, { meta });
 }
 
 export async function createAdminUser(req, res) {
@@ -276,7 +283,10 @@ export async function updateAdminUser(req, res) {
     user.name = check.value;
   }
   if (body.isActive !== undefined) {
-    user.isActive = parseBoolean(body.isActive, user.isActive);
+    if (typeof body.isActive !== "boolean") {
+      throw new AppError("isActive must be a Boolean", 400);
+    }
+    user.isActive = body.isActive;
   }
 
   await user.save();

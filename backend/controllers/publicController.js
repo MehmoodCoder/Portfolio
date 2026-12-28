@@ -6,6 +6,7 @@ import Resume from "../models/Resume.js";
 import { AppError } from "../middleware/errorHandler.js";
 import { sendSuccess } from "../utils/response.js";
 import { getOrCreateSiteConfig } from "../utils/siteConfig.js";
+import { parsePagination, paginateQuery } from "../utils/pagination.js";
 import {
   isValidEmail,
   isValidObjectId,
@@ -20,32 +21,34 @@ export async function getHome(_req, res) {
   const config = await getOrCreateSiteConfig();
   const limits = config.limits;
 
-  const [projects, certificates, experience, blogs, resume] = await Promise.all([
-    Project.find(PUBLIC_FILTER)
-      .sort({ isPinned: -1, createdAt: -1 })
-      .limit(limits.projects)
-      .select("-requestedBy -createdBy")
-      .lean(),
-    Certificate.find(PUBLIC_FILTER)
-      .sort({ createdAt: -1 })
-      .limit(limits.certificates)
-      .select("-requestedBy -createdBy")
-      .lean(),
-    Experience.find(PUBLIC_FILTER)
-      .sort({ createdAt: -1 })
-      .limit(limits.experience)
-      .select("-requestedBy -createdBy")
-      .lean(),
-    Blog.find(PUBLIC_FILTER)
-      .sort({ createdAt: -1 })
-      .limit(limits.blogs)
-      .select("-requestedBy -createdBy")
-      .lean(),
-    Resume.findOne(PUBLIC_FILTER)
-      .sort({ createdAt: -1 })
-      .select("title description file createdAt updatedAt")
-      .lean(),
-  ]);
+  const [projects, certificates, experience, blogs, resume] = await Promise.all(
+    [
+      Project.find(PUBLIC_FILTER)
+        .sort({ isPinned: -1, createdAt: -1 })
+        .limit(limits.projects)
+        .select("-requestedBy -createdBy")
+        .lean(),
+      Certificate.find(PUBLIC_FILTER)
+        .sort({ createdAt: -1 })
+        .limit(limits.certificates)
+        .select("-requestedBy -createdBy")
+        .lean(),
+      Experience.find(PUBLIC_FILTER)
+        .sort({ createdAt: -1 })
+        .limit(limits.experience)
+        .select("-requestedBy -createdBy")
+        .lean(),
+      Blog.find(PUBLIC_FILTER)
+        .sort({ createdAt: -1 })
+        .limit(limits.blogs)
+        .select("-requestedBy -createdBy")
+        .lean(),
+      Resume.findOne(PUBLIC_FILTER)
+        .sort({ createdAt: -1 })
+        .select("title description file createdAt updatedAt")
+        .lean(),
+    ],
+  );
 
   return sendSuccess(
     res,
@@ -66,34 +69,38 @@ export async function getHome(_req, res) {
           blogs: blogs.length,
         },
       },
-    }
+    },
   );
 }
 
-export async function getAbout(_req, res) {
-  const config = await getOrCreateSiteConfig();
-  const experience = await Experience.find(PUBLIC_FILTER)
-    .sort({ createdAt: -1 })
-    .limit(config.limits.experience)
-    .select("-requestedBy -createdBy")
-    .lean();
+export async function getAbout(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Experience.find(PUBLIC_FILTER)
+      .sort({ createdAt: -1 })
+      .select("-requestedBy -createdBy"),
+    { page, limit },
+  );
 
-  return sendSuccess(res, { experience }, { meta: { limit: config.limits.experience, total: experience.length } });
+  return sendSuccess(res, items, { meta });
 }
 
-export async function getProjects(_req, res) {
-  const config = await getOrCreateSiteConfig();
-  const projects = await Project.find(PUBLIC_FILTER)
-    .sort({ isPinned: -1, createdAt: -1 })
-    .limit(config.limits.projects)
-    .select("-requestedBy -createdBy")
-    .lean();
+export async function getProjects(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Project.find(PUBLIC_FILTER)
+      .sort({ isPinned: -1, createdAt: -1 })
+      .select("-requestedBy -createdBy"),
+    { page, limit },
+  );
 
-  return sendSuccess(res, projects, { meta: { limit: config.limits.projects, total: projects.length } });
+  return sendSuccess(res, items, { meta });
 }
 
 export async function getProjectBySlug(req, res) {
-  const slug = String(req.params.slug || "").trim().toLowerCase();
+  const slug = String(req.params.slug || "")
+    .trim()
+    .toLowerCase();
   if (!isValidSlug(slug)) {
     throw new AppError("Invalid project slug", 400);
   }
@@ -108,15 +115,16 @@ export async function getProjectBySlug(req, res) {
   return sendSuccess(res, project);
 }
 
-export async function getCertificates(_req, res) {
-  const config = await getOrCreateSiteConfig();
-  const certificates = await Certificate.find(PUBLIC_FILTER)
-    .sort({ createdAt: -1 })
-    .limit(config.limits.certificates)
-    .select("-requestedBy -createdBy")
-    .lean();
+export async function getCertificates(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Certificate.find(PUBLIC_FILTER)
+      .sort({ createdAt: -1 })
+      .select("-requestedBy -createdBy"),
+    { page, limit },
+  );
 
-  return sendSuccess(res, certificates, { meta: { limit: config.limits.certificates, total: certificates.length } });
+  return sendSuccess(res, items, { meta });
 }
 
 export async function getCertificateById(req, res) {
@@ -151,19 +159,22 @@ export async function getExperienceById(req, res) {
   return sendSuccess(res, experience);
 }
 
-export async function getBlogs(_req, res) {
-  const config = await getOrCreateSiteConfig();
-  const blogs = await Blog.find(PUBLIC_FILTER)
-    .sort({ createdAt: -1 })
-    .limit(config.limits.blogs)
-    .select("-requestedBy -createdBy")
-    .lean();
+export async function getBlogs(req, res) {
+  const { page, limit } = parsePagination(req.query);
+  const { items, meta } = await paginateQuery(
+    Blog.find(PUBLIC_FILTER)
+      .sort({ createdAt: -1 })
+      .select("-requestedBy -createdBy"),
+    { page, limit },
+  );
 
-  return sendSuccess(res, blogs, { meta: { limit: config.limits.blogs, total: blogs.length } });
+  return sendSuccess(res, items, { meta });
 }
 
 export async function getBlogBySlug(req, res) {
-  const slug = String(req.params.slug || "").trim().toLowerCase();
+  const slug = String(req.params.slug || "")
+    .trim()
+    .toLowerCase();
   if (!isValidSlug(slug)) {
     throw new AppError("Invalid blog slug", 400);
   }
@@ -193,17 +204,29 @@ export async function getActiveResume(_req, res) {
 
 export async function submitContact(req, res) {
   const body = req.body || {};
-  const nameCheck = validateTextField(body.name, { label: "Name", min: 2, max: 100 });
+  const nameCheck = validateTextField(body.name, {
+    label: "Name",
+    min: 2,
+    max: 100,
+  });
   if (!nameCheck.ok) throw new AppError(nameCheck.error, 400);
 
   if (!isValidEmail(body.email)) {
     throw new AppError("A valid email address is required", 400);
   }
 
-  const subjectCheck = validateTextField(body.subject, { label: "Subject", min: 3, max: 150 });
+  const subjectCheck = validateTextField(body.subject, {
+    label: "Subject",
+    min: 3,
+    max: 150,
+  });
   if (!subjectCheck.ok) throw new AppError(subjectCheck.error, 400);
 
-  const messageCheck = validateTextField(body.message, { label: "Message", min: 10, max: 3000 });
+  const messageCheck = validateTextField(body.message, {
+    label: "Message",
+    min: 10,
+    max: 3000,
+  });
   if (!messageCheck.ok) throw new AppError(messageCheck.error, 400);
 
   const result = await sendContactEmail({
@@ -216,7 +239,7 @@ export async function submitContact(req, res) {
   return sendSuccess(
     res,
     { sent: true, messageId: result.messageId },
-    { statusCode: 201 }
+    { statusCode: 201 },
   );
 }
 
