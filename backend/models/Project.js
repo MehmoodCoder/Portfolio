@@ -29,6 +29,7 @@ const projectSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, index: true, trim: true, lowercase: true },
     description: { type: String, required: true, trim: true },
+    caseStudyUrl: { type: String, trim: true, default: null },
     tags: { type: [{ type: String, trim: true }], default: [] },
     techStack: { type: [{ type: String, trim: true }], default: [] },
     links: { type: [projectLinkSchema], default: [] },

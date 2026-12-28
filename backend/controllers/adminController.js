@@ -77,6 +77,16 @@ function validateDirectDemoVideo(rawVideo) {
   };
 }
 
+function normalizeCaseStudyUrl(value) {
+  if (value === undefined || value === null || (typeof value === "string" && !value.trim())) {
+    return null;
+  }
+  if (!isValidHttpUrl(value)) {
+    throw new AppError("caseStudyUrl must be a valid HTTP/HTTPS URL", 400);
+  }
+  return value.trim();
+}
+
 function splitAttachmentsForRemoval(existing = [], removeIdsRaw) {
   const removeIds = new Set(parseStringArray(removeIdsRaw).map(String));
   if (removeIds.size === 0) {
@@ -200,6 +210,7 @@ export async function createProject(req, res) {
       title: titleCheck.value,
       slug,
       description: descCheck.value,
+      caseStudyUrl: normalizeCaseStudyUrl(body.caseStudyUrl),
       tags: parseStringArray(body.tags),
       techStack: parseStringArray(body.techStack),
       links: linksCheck.value,
@@ -254,6 +265,9 @@ export async function updateProject(req, res) {
     });
     if (!check.ok) throw new AppError(check.error, 400);
     project.description = check.value;
+  }
+  if (body.caseStudyUrl !== undefined) {
+    project.caseStudyUrl = normalizeCaseStudyUrl(body.caseStudyUrl);
   }
   if (body.tags !== undefined) project.tags = parseStringArray(body.tags);
   if (body.techStack !== undefined) project.techStack = parseStringArray(body.techStack);
