@@ -41,6 +41,9 @@ const configuredOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
 const allowedOrigins = new Set(configuredOrigins);
 if (process.env.NODE_ENV !== "production") {
   allowedOrigins.add("http://localhost:5173");
+} else {
+  // Ensure production frontend is always allowed as a fallback
+  allowedOrigins.add("https://mh56-portfolio.vercel.app");
 }
 
 // Security & parsing middleware
@@ -51,7 +54,7 @@ app.use(
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/+$/, "");
       if (allowedOrigins.has(normalized)) return callback(null, true);
-      return callback(new Error("CORS origin not allowed"));
+      return callback(null, false); // Explicitly reject without throwing
     },
     credentials: true,
   })
