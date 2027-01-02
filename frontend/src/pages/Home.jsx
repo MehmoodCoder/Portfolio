@@ -7,11 +7,15 @@ import {
   BookOpen,
   Briefcase,
   Code2,
+  Compass,
   Database,
   ExternalLink,
   FileText,
   FolderKanban,
   GraduationCap,
+  Layers,
+  Rocket,
+  Search,
   Sparkles,
 } from "lucide-react";
 import { publicApi } from "../services/api.js";
@@ -55,7 +59,7 @@ const MODES = [
     icon: Code2,
     headline: "End-to-end web applications built to scale",
     detail:
-      "From expressive client interfaces to resilient server routes and cloud persistence, every layer is engineered to stay fast, cohesive, and maintainable.",
+      "From expressive client interfaces to resilient server routes and cloud persistence, every layer stays fast, cohesive, and maintainable.",
     metrics: ["Client Apps", "REST Services", "Cloud Storage"],
   },
   {
@@ -78,8 +82,51 @@ const MODES = [
   },
 ];
 
+const WORKFLOW_STEPS = [
+  {
+    num: "01",
+    title: "DISCOVER",
+    subtitle: "Goals, users and scope",
+    badge: "BRIEF",
+    icon: Search,
+    summary:
+      "Audit the real problem, map user flows, and lock clear scope before writing production code.",
+  },
+  {
+    num: "02",
+    title: "DIRECTION",
+    subtitle: "Flows, schemas and UI",
+    badge: "BLUEPRINT",
+    icon: Compass,
+    summary:
+      "Shape wireframes, liquid-glass components, API contracts, and database models in one blueprint.",
+  },
+  {
+    num: "03",
+    title: "DEVELOP",
+    subtitle: "Build, test and refine",
+    badge: "WORKING BUILD",
+    icon: Layers,
+    summary:
+      "Implement full-stack features iteratively with regression checks, responsive audits, and clean state.",
+  },
+  {
+    num: "04",
+    title: "DELIVER",
+    subtitle: "Launch, monitor and support",
+    badge: "LIVE",
+    icon: Rocket,
+    summary:
+      "Ship to production with environment verification, fast assets, and post-launch improvements.",
+  },
+];
+
 const SCROLL_CARD_VARIANTS = {
-  hidden: { opacity: 0, y: 28, x: -12 },
+  hidden: (idx) => ({
+    opacity: 0,
+    y: 24,
+    x: idx % 2 === 0 ? -18 : 18,
+  }),
   visible: (idx) => ({
     opacity: 1,
     y: 0,
@@ -110,8 +157,8 @@ function getCertMedia(cert) {
   const cloudinaryPdfThumb =
     !rawUrl && pdfUrl.includes("/res.cloudinary.com/") && pdfUrl.includes("/upload/")
       ? pdfUrl
-          .replace("/upload/", "/upload/pg_1,w_640,h_360,c_fill,f_jpg/")
-          .replace(/\.pdf(\?.*)?$/i, ".jpg")
+        .replace("/upload/", "/upload/pg_1,w_640,h_360,c_fill,f_jpg/")
+        .replace(/\.pdf(\?.*)?$/i, ".jpg")
       : "";
 
   return {
@@ -160,6 +207,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [activeMode, setActiveMode] = useState(MODES[0].id);
   const [selectedTag, setSelectedTag] = useState(HERO_TAGS[0]);
+  const [activeStep, setActiveStep] = useState(WORKFLOW_STEPS[0].num);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const heroRef = useRef(null);
@@ -201,6 +249,7 @@ const Home = () => {
 
   const currentMode = MODES.find((m) => m.id === activeMode) || MODES[0];
   const ModeIcon = currentMode.icon;
+  const currentStep = WORKFLOW_STEPS.find((s) => s.num === activeStep) || WORKFLOW_STEPS[0];
 
   const stats = [
     {
@@ -271,11 +320,10 @@ const Home = () => {
                   key={tag.id}
                   type="button"
                   onClick={() => setSelectedTag(tag)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${
-                    active
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${active
                       ? "border-cyan-300/65 bg-cyan-400/20 text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_20px_rgba(34,211,238,0.28)]"
                       : "border-white/15 bg-white/[0.05] text-[#cbd5e1] hover:border-cyan-300/40 hover:text-white"
-                  }`}
+                    }`}
                 >
                   <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
                   {tag.label}
@@ -285,7 +333,7 @@ const Home = () => {
           </div>
 
           <h1 className="min-h-[112px] font-display text-4xl font-bold leading-[1.08] tracking-tight text-[#f8fafc] sm:min-h-[132px] sm:text-5xl lg:text-6xl">
-            I'm a 
+            Mehmood Hassan
             <br />
             <TypingEffect phrases={HERO_ROLES} />
           </h1>
@@ -306,12 +354,12 @@ const Home = () => {
               View Projects
               <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
             </Link>
-            <Link
-              to="/contact"
+            <a
+              href="#how-we-work"
               className="inline-flex items-center gap-2 rounded-full border border-cyan-200/25 bg-white/[0.07] px-6 py-3 text-sm font-semibold text-[#f8fafc] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-300/50 hover:bg-white/[0.14]"
             >
-              Contact Me
-            </Link>
+              How We Work
+            </a>
           </div>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
@@ -348,10 +396,10 @@ const Home = () => {
 
       {/* Interactive Focus Tabs */}
       <motion.section
-        initial={{ opacity: 0, y: 26 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.2 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: false, amount: 0.18 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
         className="space-y-4"
       >
         <div className="flex flex-wrap gap-2">
@@ -363,11 +411,10 @@ const Home = () => {
                 key={mode.id}
                 type="button"
                 onClick={() => setActiveMode(mode.id)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 sm:text-sm ${
-                  active
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 sm:text-sm ${active
                     ? "border-cyan-300/65 bg-cyan-400/20 text-cyan-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_0_24px_rgba(34,211,238,0.22)]"
                     : "border-white/15 bg-white/[0.04] text-[#94a3b8] hover:border-cyan-300/40 hover:text-white"
-                }`}
+                  }`}
               >
                 <Icon className="h-4 w-4" strokeWidth={1.7} />
                 {mode.label}
@@ -378,9 +425,9 @@ const Home = () => {
 
         <motion.div
           key={currentMode.id}
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28 }}
+          transition={{ duration: 0.25 }}
         >
           <GlassCard className="grid grid-cols-1 items-center gap-6 rounded-[30px] border-sky-200/25 bg-[linear-gradient(145deg,rgba(255,255,255,0.12),rgba(8,14,34,0.9))] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-2xl sm:p-8 lg:grid-cols-[1.4fr_1fr]">
             <div className="min-w-0 space-y-3">
@@ -436,7 +483,7 @@ const Home = () => {
           <EmptyState
             icon={FolderKanban}
             title="No projects published yet"
-            description="No projects published yet — check back soon."
+            description="No projects published yet, check back soon."
           />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -447,7 +494,7 @@ const Home = () => {
                 variants={SCROLL_CARD_VARIANTS}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: false, amount: 0.18 }}
+                viewport={{ once: false, amount: 0.16 }}
                 className="h-full min-w-0"
               >
                 <ProjectCard project={project} />
@@ -457,7 +504,7 @@ const Home = () => {
         )}
       </section>
 
-      {/* Certificates */}
+      {/* Certificates Row */}
       {!loading && certificates.length > 0 ? (
         <section className="space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -488,7 +535,7 @@ const Home = () => {
                   variants={SCROLL_CARD_VARIANTS}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: false, amount: 0.18 }}
+                  viewport={{ once: false, amount: 0.16 }}
                   className="h-full min-w-0"
                 >
                   <div className={liquidCardClass}>
@@ -567,7 +614,7 @@ const Home = () => {
         </section>
       ) : null}
 
-      {/* Blogs */}
+      {/* Blogs Row */}
       {!loading && blogs.length > 0 ? (
         <section className="space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -599,7 +646,7 @@ const Home = () => {
                   variants={SCROLL_CARD_VARIANTS}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: false, amount: 0.18 }}
+                  viewport={{ once: false, amount: 0.16 }}
                   className="h-full min-w-0"
                 >
                   <div className={liquidCardClass}>
@@ -630,9 +677,8 @@ const Home = () => {
                           {post.title}
                         </h3>
                         <p
-                          className={`mt-3 text-sm leading-6 text-[#cbd5e1]/90 ${
-                            cover ? "line-clamp-5" : "line-clamp-8"
-                          }`}
+                          className={`mt-3 text-sm leading-6 text-[#cbd5e1]/90 ${cover ? "line-clamp-5" : "line-clamp-8"
+                            }`}
                         >
                           {longExcerpt}
                         </p>
@@ -656,10 +702,118 @@ const Home = () => {
         </section>
       ) : null}
 
+      {/* How We Work Interactive Process Diagram (End of Home) */}
+      <motion.section
+        id="how-we-work"
+        initial={{ opacity: 0, y: 26 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.14 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-6"
+      >
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-cyan-300">
+              Process
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-bold uppercase tracking-tight text-[#f8fafc] sm:text-5xl">
+              How we turn rough ideas into <span className="prism-text-gradient">real products.</span>
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-[#94a3b8] sm:text-base">
+              A clear, collaborative process built around the problem, weekly visibility, and launch-ready delivery.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/contact"
+              className="prism-button-primary inline-flex items-center gap-2 rounded-full px-8 py-2.5 text-xs font-semibold sm:text-sm"
+            >
+              <span className="whitespace-nowrap">Start a Build</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+
+        <div className={`${liquidCardClass} p-5 sm:p-8`}>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-cyan-200/15 pb-4 text-xs text-cyan-200/90">
+            <span className="font-mono uppercase tracking-[0.2em]">
+              A product system, not a black box
+            </span>
+            <span className="font-mono text-[#94a3b8]">
+              {activeStep} / 04 · Interactive Flow
+            </span>
+          </div>
+
+          <div className="relative grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-14 hidden h-[2px] bg-gradient-to-r from-cyan-400/30 via-cyan-300/80 to-indigo-400/30 lg:block"
+            />
+
+            {WORKFLOW_STEPS.map((step) => {
+              const Icon = step.icon;
+              const isSelected = step.num === activeStep;
+              return (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => setActiveStep(step.num)}
+                  className={`group/node relative z-10 flex flex-col items-center rounded-3xl border p-5 text-center transition-all duration-300 hover:-translate-y-1.5 ${isSelected
+                      ? "border-cyan-300/65 bg-cyan-400/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_0_32px_rgba(34,211,238,0.22)]"
+                      : "border-white/15 bg-white/[0.04] hover:border-cyan-300/40 hover:bg-white/[0.08]"
+                    }`}
+                >
+                  <div
+                    className={`flex h-20 w-20 flex-col items-center justify-center rounded-full border transition-all duration-300 ${isSelected
+                        ? "border-cyan-200 bg-[#091530] text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.45)]"
+                        : "border-cyan-300/30 bg-[#070d1f] text-cyan-300 group-hover/node:scale-105"
+                      }`}
+                  >
+                    <span className="font-mono text-xs font-bold text-cyan-300">
+                      {step.num}
+                    </span>
+                    <Icon className="mt-1 h-5 w-5" strokeWidth={1.7} />
+                  </div>
+
+                  <h3 className="mt-4 font-display text-base font-bold tracking-wide text-[#f8fafc]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#94a3b8]">{step.subtitle}</p>
+                  <span className="mt-3 rounded-full border border-cyan-300/30 bg-[#060b1b]/80 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-cyan-200">
+                    {step.badge}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <motion.div
+            key={currentStep.num}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24 }}
+            className="mt-7 flex flex-col gap-3 rounded-2xl border border-cyan-200/20 bg-white/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+          >
+            <div className="min-w-0">
+              <p className="font-mono text-xs font-semibold text-cyan-300">
+                STAGE {currentStep.num} · {currentStep.title}
+              </p>
+              <p className="mt-1 text-sm text-[#e2e8f0]">{currentStep.summary}</p>
+            </div>
+            <Link
+              to="/about"
+              className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
+            >
+              Full Journey <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </motion.div>
+        </div>
+      </motion.section>
+
       {/* Bottom counts strip */}
       <motion.section
         aria-label="Portfolio counts"
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 0.2 }}
         transition={{ duration: 0.35 }}
@@ -676,7 +830,7 @@ const Home = () => {
                 <Link
                   key={stat.label}
                   to={stat.to}
-                  className="flex items-center gap-3 rounded border border-sky-200/20 bg-transparent px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur transition-all duration-200 hover:-translate-y-1 hover:border-cyan-300/45 hover:bg-white/[0.11]"
+                  className="flex items-center gap-3 rounded-2xl border border-sky-200/20 bg-transparent px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:border-cyan-300/45 hover:bg-white/[0.11]"
                 >
                   <Icon className="h-4 w-4 shrink-0 text-cyan-300" strokeWidth={1.7} />
                   <div className="min-w-0">
