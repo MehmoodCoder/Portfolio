@@ -14,12 +14,12 @@ const resumeSchema = new mongoose.Schema(
         validator: (value) =>
           Boolean(
             value &&
-              value.mimeType === "application/pdf" &&
+              ["application/pdf", "image/png", "image/jpeg"].includes(value.mimeType) &&
               typeof value.fileSize === "number" &&
               value.fileSize > 0 &&
               value.fileSize <= MAX_RESUME_BYTES
           ),
-        message: "Resume file must be a PDF no larger than 5 MB",
+        message: "Resume file must be PDF, PNG, or JPG no larger than 5 MB",
       },
     },
     isVisible: { type: Boolean, default: false },
