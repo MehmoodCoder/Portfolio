@@ -146,7 +146,7 @@ export const VALID_DOC_MIME = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
 export const VALID_ATTACHMENT_MIME = [...VALID_IMAGE_MIME, ...VALID_DOC_MIME];
-export const VALID_RESUME_MIME = ["application/pdf"];
+export const VALID_RESUME_MIME = ["application/pdf", "image/png", "image/jpeg"];
 export const VALID_VIDEO_MIME = ["video/mp4", "video/webm"];
 
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
