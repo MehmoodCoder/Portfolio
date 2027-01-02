@@ -62,29 +62,29 @@ const Footer = () => {
 
             {/* PWA Install aligned to same width group */}
             <div className="pt-1 hide">
-            {isInstalled ? (
-              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-2 py-2 text-xs font-medium text-emerald-300">
-                <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
-                App Installed
-              </span>
-            ) : supportsNativeInstall ? (
-              <install type="default">Install App</install>
-            ) : (
-              <button
-                type="button"
-                onClick={promptInstall}
-                disabled={!canPrompt}
-                title={
-                  canPrompt
-                    ? "Install MH Portfolio as an app"
-                    : "Use your browser menu to install this app"
-                }
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#e2e8f0] transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/45 hover:bg-gradient-to-r hover:from-blue-500/15 hover:via-cyan-500/15 hover:to-violet-500/15 hover:text-white disabled:cursor-default disabled:opacity-65 disabled:hover:translate-y-0"
-              >
-                <Download className="h-3.5 w-3.5 text-cyan-300" strokeWidth={1.6} />
-                Install MH Portfolio App
-              </button>
-            )}
+              {isInstalled ? (
+                <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-2 py-2 text-xs font-medium text-emerald-300">
+                  <Check className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  App Installed
+                </span>
+              ) : supportsNativeInstall ? (
+                <install type="default">Install App</install>
+              ) : (
+                <button
+                  type="button"
+                  onClick={promptInstall}
+                  disabled={!canPrompt}
+                  title={
+                    canPrompt
+                      ? "Install MH Portfolio as an app"
+                      : "Use your browser menu to install this app"
+                  }
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#e2e8f0] transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/45 hover:bg-gradient-to-r hover:from-blue-500/15 hover:via-cyan-500/15 hover:to-violet-500/15 hover:text-white disabled:cursor-default disabled:opacity-65 disabled:hover:translate-y-0"
+                >
+                  <Download className="h-3.5 w-3.5 text-cyan-300" strokeWidth={1.6} />
+                  Install MH Portfolio App
+                </button>
+              )}
             </div>
           </div>
 
