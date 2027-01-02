@@ -51,6 +51,7 @@ export function isCloudinaryConfigured() {
 }
 
 export function getResourceType(mimeType) {
+  if (mimeType === "application/pdf") return "raw";
   if (VALID_IMAGE_MIME.includes(mimeType)) return "image";
   if (VALID_VIDEO_MIME.includes(mimeType)) return "video";
   return "raw";
@@ -175,9 +176,9 @@ export async function deleteAttachments(items = []) {
 
 /**
  * Generate signed upload parameters for direct browser-to-Cloudinary uploads
- * (recommended for optional project demo videos up to 25 MB).
+ * (recommended for optional project demo videos up to 25 MB and resume PDFs).
  */
-export function createSignedUploadParams(subfolder = "projects/videos", resourceType = "video") {
+export function createSignedUploadParams(subfolder = "resumes", resourceType = "raw") {
   const client = ensureConfigured();
   const allowedTypes = ["image", "raw", "video"];
   if (!allowedTypes.includes(resourceType)) {
