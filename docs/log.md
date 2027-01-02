@@ -1,0 +1,2 @@
+[2027-01-01] Fixed CORS 500 rejection error in server.js by allowing production origin and returning 204 instead of 500. 
+[2027-01-01T02:21] Cloudinary resume: fixed getResourceType() to return 'raw' for PDFs; createSignedUploadParams() defaults to resourceType='raw', subfolder='resumes'. CORS preflight fix: OPTIONS /api/contact returns 204 instead of 500. GET /api/portfolio/home returns 200 with origin header. 
