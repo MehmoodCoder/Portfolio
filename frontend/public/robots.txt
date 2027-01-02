@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /login
+
+Sitemap: https://mh56-portfolio.vercel.app/sitemap.xml
