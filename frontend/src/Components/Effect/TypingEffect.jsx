@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 
+const TITLES = ["Mehmood Hassan", "a Web Developer", "a Python Developer"];
+
 const TypingEffect = () => {
-  const titles = ["Mehmood Hassan", "a Web Developer", "a Python Developer"];
   const [currentText, setCurrentText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [loopNum, setLoopNum] = useState(0);
@@ -9,8 +10,8 @@ const TypingEffect = () => {
 
   useEffect(() => {
     const handleType = () => {
-      const i = loopNum % titles.length;
-      const fullText = titles[i];
+      const i = loopNum % TITLES.length;
+      const fullText = TITLES[i];
 
       if (isDeleting) {
         setCurrentText(fullText.substring(0, currentText.length - 1));
@@ -25,7 +26,7 @@ const TypingEffect = () => {
         setIsDeleting(true);
       } else if (isDeleting && currentText === "") {
         setIsDeleting(false);
-        setLoopNum(loopNum + 1);
+        setLoopNum((prev) => prev + 1);
         setTypingSpeed(300);
       }
     };
