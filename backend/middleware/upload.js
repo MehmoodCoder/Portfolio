@@ -23,7 +23,7 @@ const baseFileFilter = (_req, file, cb) => {
 
 const resumeFileFilter = (_req, file, cb) => {
   if (!VALID_RESUME_MIME.includes(file.mimetype)) {
-    return cb(new AppError("Resume file must be a PDF (application/pdf)", 400));
+    return cb(new AppError(`Resume file must be PDF, PNG, or JPG (${VALID_RESUME_MIME.join(", ")})`, 400));
   }
   return cb(null, true);
 };
@@ -61,7 +61,7 @@ export const attachmentUpload = multer({
 }).array("attachments", 10);
 
 /**
- * Upload handler for Resume: single PDF max 5 MB.
+ * Upload handler for Resume: single file PDF, PNG, or JPG max 5 MB.
  */
 export const resumeUpload = multer({
   storage,
