@@ -1,0 +1,31 @@
+{
+  "id": "/?source=pwa",
+  "name": "Mehmood Hassan - MH Portfolio",
+  "short_name": "MH Portfolio",
+  "description": "Full-stack MERN developer portfolio showcasing projects, certificates, experience, and blog posts by Mehmood Hassan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050713",
+  "theme_color": "#050713",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
